@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Adidas Official Store{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100 font-sans text-gray-900 flex flex-col min-h-screen">
+
+    <!-- Header / Navbar -->
+    <header class="bg-black text-white sticky top-0 z-40 shadow-md">
+        <div class="max-w-7xl mx-auto px-6 py-3.5 flex justify-between items-center">
+            <a href="{% url 'home' %}" class="text-2xl font-black tracking-widest flex items-center gap-3">
+                <img
+                    src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ_HDWa7dPZ_2APPrXVYP_9TFspfGBHnzDDoZ5_yIfRIw&s=10"
+                    alt="Logo Adidas"
+                    class="h-8 w-auto object-contain rounded-sm"
+                >
+                <span>ADIDAS</span>
+            </a>
+
+            <nav class="hidden md:flex space-x-8 font-semibold tracking-wider text-sm">
+                <a href="/?category=Originals#catalogo" class="hover:underline">CALZADO</a>
+                <a href="/?category=Chamarras#catalogo" class="hover:underline">CHAMARRAS</a>
+                <a href="/?category=Fútbol#catalogo" class="hover:underline">FÚTBOL</a>
+                <a href="/?category=Accesorios#catalogo" class="hover:underline text-red-500">ACCESORIOS</a>
+            </nav>
+
+            <div class="flex items-center space-x-5">
+                <a href="#catalogo" title="Buscar productos" class="hover:text-gray-300 transition">
+                    <i class="fa-solid fa-magnifying-glass text-lg"></i>
+                </a>
+                <button
+                    type="button"
+                    onclick="if (typeof toggleCart === 'function') toggleCart(true);"
+                    title="Abrir carrito"
+                    class="relative hover:text-gray-300 transition flex items-center gap-1.5 cursor-pointer"
+                >
+                    <i class="fa-solid fa-bag-shopping text-xl"></i>
+                    <span class="bg-white text-black text-[11px] font-black px-1.5 py-0.5 rounded-full leading-none">
+                        {{ cart_count|default:0 }}
+                    </span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-black text-gray-400 py-10 mt-12">
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div>
+                <h3 class="text-white font-bold mb-4">PRODUCTOS</h3>
+                <ul class="space-y-2 text-sm">
+                    <li><a href="/?category=Originals#catalogo" class="hover:text-white">Grand Court Alpha</a></li>
+                    <li><a href="/?category=Chamarras#catalogo" class="hover:text-white">Chamarras</a></li>
+                    <li><a href="/?category=Fútbol#catalogo" class="hover:text-white">Fútbol</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="text-white font-bold mb-4">DEPORTES</h3>
+                <ul class="space-y-2 text-sm">
+                    <li><a href="/?category=Fútbol#catalogo" class="hover:text-white">Fútbol</a></li>
+                    <li><a href="/?category=Accesorios#catalogo" class="hover:text-white">Accesorios</a></li>
+                    <li><a href="/?category=Originals#catalogo" class="hover:text-white">Originals</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="text-white font-bold mb-4">ASISTENCIA</h3>
+                <ul class="space-y-2 text-sm">
+                    <li><a href="#" class="hover:text-white">Estado del pedido</a></li>
+                    <li><a href="#" class="hover:text-white">Devoluciones</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="text-white font-bold mb-4">ÚNETE AL CLUB</h3>
+                <p class="text-xs mb-4">Recibe 15% de descuento en tu primera compra.</p>
+                <form method="post" action="{% url 'subscribe_club' %}" class="space-y-2">
+                    {% csrf_token %}
+                    <input
+                        type="email"
+                        name="email"
+                        required
+                        placeholder="Tu email"
+                        class="w-full p-2 text-black text-sm rounded-sm"
+                    >
+                    <button
+                        type="submit"
+                        class="bg-white text-black w-full py-2 font-bold hover:bg-gray-200 uppercase text-xs cursor-pointer transition"
+                    >
+                        Suscribirme (-15%)
+                    </button>
+                </form>
+                {% if has_club_discount %}
+                    <p class="text-emerald-400 text-xs font-bold mt-2">✓ 15% de descuento activo en tu carrito</p>
+                {% endif %}
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

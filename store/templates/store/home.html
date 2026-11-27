@@ -1,0 +1,256 @@
+{% extends 'store/base.html' %}
+
+{% block content %}
+<style>
+  @keyframes fadeSlideUp {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  .animate-card {
+    animation: fadeSlideUp 0.35s ease-out both;
+  }
+</style>
+
+{% if checkout_success %}
+<div class="bg-emerald-600 text-white px-6 py-4 text-center font-bold tracking-wide shadow">
+  ¡Pedido registrado con éxito! Gracias por comprar en ADIDAS.
+</div>
+{% endif %}
+
+{% if club_message %}
+<div class="bg-black text-white border-b border-emerald-400 px-6 py-3.5 text-center text-sm font-bold tracking-wide">
+  {{ club_message }}
+</div>
+{% endif %}
+
+<!-- Banner Principal -->
+<div class="relative bg-neutral-950 text-white min-h-[420px] flex items-center justify-between px-6 md:px-14 py-10 overflow-hidden border-b border-neutral-800">
+  <!-- Fondo sutil con textura/gradiente -->
+  <div class="absolute inset-0 bg-gradient-to-r from-black via-neutral-900 to-neutral-950 opacity-95"></div>
+
+  <!-- Contenido izquierdo -->
+  <div class="relative z-10 max-w-xl">
+    <span class="inline-block bg-white text-black text-xs font-black px-2.5 py-1 uppercase tracking-widest mb-3">
+      Nueva Temporada
+    </span>
+    <h1 class="text-4xl md:text-5xl font-black uppercase tracking-tight mb-3 leading-none">
+      IMPOSSIBLE IS NOTHING
+    </h1>
+    <p class="text-gray-300 mb-6 text-sm md:text-base">
+      Filtra por deporte, busca tu modelo favorito y arma tu carrito en segundos.
+    </p>
+    <div class="flex flex-wrap gap-3">
+      <a href="#catalogo" class="bg-white text-black px-6 py-3 font-bold hover:bg-gray-200 transition uppercase tracking-wider text-sm">
+        Explorar Catálogo
+      </a>
+      <button type="button" onclick="toggleCart(true)" class="border border-white text-white px-5 py-3 font-bold hover:bg-white hover:text-black transition uppercase tracking-wider text-sm cursor-pointer">
+        Carrito ({{ cart_count }})
+      </button>
+    </div>
+  </div>
+
+  <!-- Logo Adidas destacado a la derecha -->
+  <div class="relative z-10 hidden sm:flex flex-col items-center justify-center bg-black/70 border border-white/15 rounded-xl p-6 md:p-8 shadow-2xl">
+    <img
+      src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ_HDWa7dPZ_2APPrXVYP_9TFspfGBHnzDDoZ5_yIfRIw&s=10"
+      alt="Adidas"
+      class="w-36 h-36 md:w-44 md:h-44 object-contain rounded-lg"
+    >
+    <span class="mt-3 text-xs font-black tracking-[0.25em] uppercase text-gray-300">
+      ADIDAS OFFICIAL
+    </span>
+  </div>
+</div>
+
+<!-- Catálogo + Filtros + Búsqueda -->
+<div id="catalogo" class="max-w-7xl mx-auto px-6 py-10">
+  <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b-2 border-black pb-4 mb-8">
+    <div>
+      <h2 class="text-3xl font-black uppercase tracking-tight">Catálogo Adidas</h2>
+      <p class="text-sm text-gray-600">Mostrando {{ products|length }} producto{{ products|length|pluralize:"s" }}</p>
+    </div>
+
+    <!-- Buscador -->
+    <form method="get" action="#catalogo" class="flex gap-2 w-full md:w-auto">
+      {% if selected_category and selected_category != 'Todas' %}
+        <input type="hidden" name="category" value="{{ selected_category }}">
+      {% endif %}
+      <input
+        type="text"
+        name="q"
+        value="{{ query }}"
+        placeholder="Buscar tenis, chamarra..."
+        class="border border-gray-400 px-3.5 py-2 text-sm rounded bg-white w-full md:w-64 focus:outline-none focus:border-black"
+      >
+      <button type="submit" class="bg-black text-white px-4 py-2 text-sm font-bold uppercase hover:bg-gray-800 transition">
+        Buscar
+      </button>
+      {% if query or selected_category != 'Todas' %}
+        <a href="{% url 'home' %}#catalogo" class="border border-black px-3 py-2 text-sm font-bold uppercase hover:bg-gray-200 transition flex items-center">
+          Limpiar
+        </a>
+      {% endif %}
+    </form>
+  </div>
+
+  <!-- Botones de Categoría -->
+  <div class="flex flex-wrap gap-2 mb-8">
+    {% for cat in categories %}
+      <a
+        href="?category={{ cat }}{% if query %}&q={{ query }}{% endif %}#catalogo"
+        class="px-4 py-2 text-xs font-black uppercase tracking-wider border transition {% if selected_category == cat %}bg-black text-white border-black{% else %}bg-white text-black border-gray-300 hover:border-black{% endif %}"
+      >
+        {{ cat }}
+      </a>
+    {% endfor %}
+  </div>
+
+  <!-- Grid de Productos -->
+  {% if products %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      {% for product in products %}
+      <div class="animate-card bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-xl transition duration-300 flex flex-col justify-between border border-gray-200/80 group">
+        <div>
+          <div class="h-56 overflow-hidden bg-gray-200 relative">
+            <img
+              src="{{ product.image_url }}"
+              alt="{{ product.name }}"
+              class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+            >
+            <span class="absolute top-3 left-3 bg-black/85 text-white text-[10px] font-bold uppercase tracking-widest px-2.5 py-1">
+              {{ product.category }}
+            </span>
+          </div>
+          <div class="p-4">
+            <h3 class="text-lg font-extrabold mt-1 mb-1.5 text-gray-900">{{ product.name }}</h3>
+            <p class="text-gray-600 text-xs leading-relaxed mb-4">{{ product.description }}</p>
+          </div>
+        </div>
+
+        <div class="px-4 pb-4 pt-2 border-t border-gray-100 flex items-center justify-between gap-2">
+          <span class="text-base font-black text-gray-900">${{ product.price }} MXN</span>
+          <form method="post" action="{% url 'add_to_cart' product.id %}">
+            {% csrf_token %}
+            <button
+              type="submit"
+              class="bg-black text-white px-3.5 py-2 font-bold text-xs uppercase tracking-wider hover:bg-neutral-800 active:scale-95 transition cursor-pointer"
+            >
+              + Agregar
+            </button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="bg-white border border-gray-300 rounded-lg p-10 text-center">
+      <p class="text-lg font-bold mb-2">No encontramos productos con ese filtro.</p>
+      <a href="{% url 'home' %}#catalogo" class="inline-block mt-2 bg-black text-white px-5 py-2.5 text-xs font-bold uppercase">
+        Ver todos los productos
+      </a>
+    </div>
+  {% endif %}
+</div>
+
+<!-- Botón flotante del carrito -->
+<button
+  type="button"
+  onclick="toggleCart(true)"
+  class="fixed bottom-6 right-6 z-40 bg-black text-white px-5 py-3.5 rounded-full shadow-2xl hover:bg-neutral-800 hover:-translate-y-0.5 transition flex items-center gap-3 font-bold text-sm cursor-pointer"
+>
+  <i class="fa-solid fa-bag-shopping"></i>
+  <span>Carrito</span>
+  <span class="bg-white text-black text-xs font-black px-2 py-0.5 rounded-full">{{ cart_count }}</span>
+</button>
+
+<!-- Overlay y Panel Lateral del Carrito -->
+<div id="cart-backdrop" onclick="toggleCart(false)" class="fixed inset-0 bg-black/50 z-50 hidden transition-opacity"></div>
+
+<aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white z-50 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col justify-between">
+  <div class="p-5 border-b flex items-center justify-between bg-black text-white">
+    <h3 class="font-black uppercase tracking-wider text-base">Tu Carrito ({{ cart_count }})</h3>
+    <button type="button" onclick="toggleCart(false)" class="text-gray-300 hover:text-white text-xl font-bold px-2 cursor-pointer">
+      ✕
+    </button>
+  </div>
+
+  <div class="p-5 overflow-y-auto flex-grow space-y-4">
+    {% if cart_items %}
+      {% for item in cart_items %}
+      <div class="flex items-center justify-between gap-3 border-b pb-3">
+        <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}" class="w-16 h-16 object-cover rounded bg-gray-100">
+        <div class="flex-grow">
+          <p class="font-bold text-sm">{{ item.product.name }}</p>
+          <p class="text-xs text-gray-500">${{ item.product.price }} c/u</p>
+          <p class="text-xs font-extrabold mt-1">Subtotal: ${{ item.subtotal }} MXN</p>
+        </div>
+        <div class="flex items-center gap-1">
+          <form method="post" action="{% url 'update_cart' item.product.id 'dec' %}">
+            {% csrf_token %}
+            <button type="submit" class="w-7 h-7 border font-bold text-xs hover:bg-gray-100 cursor-pointer">-</button>
+          </form>
+          <span class="px-2 text-xs font-bold">{{ item.qty }}</span>
+          <form method="post" action="{% url 'update_cart' item.product.id 'inc' %}">
+            {% csrf_token %}
+            <button type="submit" class="w-7 h-7 border font-bold text-xs hover:bg-gray-100 cursor-pointer">+</button>
+          </form>
+          <form method="post" action="{% url 'update_cart' item.product.id 'remove' %}">
+            {% csrf_token %}
+            <button type="submit" class="w-7 h-7 text-red-600 font-bold text-xs hover:bg-red-50 cursor-pointer" title="Quitar">🗑</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="text-center py-12 text-gray-500">
+        <p class="font-semibold mb-1">Tu carrito está vacío</p>
+        <p class="text-xs">Agrega algún producto del catálogo para comenzar.</p>
+      </div>
+    {% endif %}
+  </div>
+
+<div class="p-5 border-t bg-gray-50 space-y-2">
+    <div class="flex justify-between items-center text-xs text-gray-600">
+      <span>Subtotal</span>
+      <span>${{ cart_subtotal }} MXN</span>
+    </div>
+    {% if has_club_discount %}
+      <div class="flex justify-between items-center text-xs font-bold text-emerald-700">
+        <span>Descuento Club (15%)</span>
+        <span>-${{ discount_amount }} MXN</span>
+      </div>
+    {% endif %}
+    <div class="flex justify-between items-center pt-2 border-t">
+      <span class="font-bold uppercase text-sm text-gray-700">Total a pagar</span>
+      <span class="text-xl font-black text-black">${{ cart_total }} MXN</span>
+    </div>
+    {% if cart_items %}
+      <form method="post" action="{% url 'checkout' %}" class="pt-2">
+        {% csrf_token %}
+        <button type="submit" class="w-full bg-black text-white py-3 font-black uppercase tracking-wider text-xs hover:bg-neutral-800 transition cursor-pointer">
+          Finalizar Compra
+        </button>
+      </form>
+    {% endif %}
+  </div>
+
+<script>
+  function toggleCart(open) {
+    const backdrop = document.getElementById('cart-backdrop');
+    const drawer = document.getElementById('cart-drawer');
+    if (open) {
+      backdrop.classList.remove('hidden');
+      drawer.classList.remove('translate-x-full');
+    } else {
+      backdrop.classList.add('hidden');
+      drawer.classList.add('translate-x-full');
+    }
+  }
+</script>
+{% endblock %}
